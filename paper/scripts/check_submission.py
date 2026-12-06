@@ -11,7 +11,7 @@ CITE_ARGS = re.compile(r"\*?\s*(?:\[[^\]]*\]\s*)*\{([^{}]*)\}", re.S)
 ENV = re.compile(r"\\(begin|end)\s*\{\s*([\w*@.-]+)\s*\}")
 COND = re.compile(r"\\(?:ifdefined\s*\\(\w+)|(iftrue|iffalse|else|fi)\b)")
 BIBKEY = re.compile(r"^\s*@(?!(?:string|comment|preamble)\b)[a-zA-Z]+\s*[({]\s*([^\s,]+)\s*,", re.M | re.I)
-IDENTITY = re.compile(r"\b(?:TALOS(?:[\s~{}\\]+Research)?|Hanhan758)\b|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", re.I)
+IDENTITY = re.compile(r"\b(?:TALOS(?:[\s~{}\\]+Research)?|Hanhan758|Han[\s~{}\\]+Haaper|Haaper)\b|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", re.I)
 REPOSITORY = re.compile(r"(?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org|github\.io|"
                         r"(?:git|ssh)://|https?://[^\s{}]+\.git\b)", re.I)
 LOCAL_PATH = re.compile(r"(?<![\w/:])/(?:Users|home|private|tmp|mnt|Volumes|var|opt|root|"
