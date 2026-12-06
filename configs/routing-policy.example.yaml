@@ -1,0 +1,45 @@
+# TALOS Sovereign Dual-Brain 路由与权限策略示例
+version: "1.0"
+
+privacy_levels:
+  L0_RESTRICTED:
+    allow_cloud_api: false
+    description: "绝密数据（私人日程原因、凭据、核心财务/法务机密），强制全本地闭环"
+  L1_REDACTED:
+    allow_cloud_api: true
+    require_redaction: true
+    allow_detail_callbacks: true
+    max_callback_rounds: 2
+    description: "一般私有上下文，经实体别名化脱敏后可与云端前沿模型三方协同"
+  L2_PUBLIC:
+    allow_cloud_api: true
+    require_redaction: false
+    description: "无私有上下文的通用推理任务，直连云端大模型 API"
+
+policy_gate:
+  tier_0_read_only:
+    auto_approve: true
+    enforce_outbound_pii_scan: true
+    actions:
+      - "mcp:calendar.list_free_slots"
+      - "mcp:notes.search"
+      - "a2a:query_public_catalog"
+
+  tier_1_bounded_negotiation:
+    auto_approve: true
+    max_negotiation_rounds: 3
+    forbid_l0_disclosure: true
+    actions:
+      - "mcp:mail.create_draft"
+      - "a2a:propose_schedule_slots"
+      - "a2a:align_agenda_draft"
+
+  tier_2_commit_and_mutate:
+    auto_approve: false
+    require_human_diff_review: true
+    require_intent_hash_signature: true
+    actions:
+      - "a2a:commit_final_schedule"
+      - "a2a:send_external_commitment"
+      - "mcp:calendar.create_event"
+      - "mcp:notes.write_archive"

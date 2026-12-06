@@ -1,0 +1,62 @@
+{
+  "name": "TALOS Sovereign Representative",
+  "description": "个人或企业主权代理节点。支持跨主体日程与商务议程的多轮试探协商，正式承诺类动作需经由节点所有者二次确认。",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://agent.example.org/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "securitySchemes": {
+    "signedOAuth": {
+      "httpAuthSecurityScheme": {
+        "scheme": "Bearer"
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "signedOAuth": {
+          "list": []
+        }
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "schedule-and-agenda-negotiation",
+      "name": "Schedule & Agenda Negotiation",
+      "description": "接收合作方会议主题与候选时间窗口，在不暴露我方私人行程原因的前提下，完成最多 3 轮时间与议程对齐；最终落锁需触发 input-required 人工确认。",
+      "tags": [
+        "negotiation",
+        "scheduling",
+        "hitl-on-commit"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ],
+      "examples": [
+        "{\"topic\": \"Q4 架构联调评审\", \"proposed_slots\": [\"2026-12-10T10:00:00+08:00\"], \"duration_min\": 30}"
+      ]
+    }
+  ]
+}

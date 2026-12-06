@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local data & private models (never commit private data or weights)
+data/
+*.db
+*.db-journal
+*.sqlite
+*.safetensors
+*.gguf
+*.bin
+adapters/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
