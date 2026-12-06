@@ -1,0 +1,144 @@
+\section{SDB-Bench and Experimental Design}
+\label{sec:experiments}
+
+We separate questions that can be answered by inspecting an index or
+an authorization decision from questions that require running a model.
+Table~\ref{tab:plan} identifies the unit of observation for each.
+The two local result tables below are generated from benchmark JSON.
+Model utility, recall from adapted weights, and the effect of an adapter
+on tool choice remain pending Track~2 inference and training.
+
+\begin{table*}[t]
+\centering\small
+\caption{Evaluation plan. Each comparison reuses the same tasks across its arms.}
+\label{tab:plan}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+Comparison & Paired unit and control & Primary measures & Evidence in this draft \\
+\midrule
+1. Sidecar & One scheduling task under four disclosure policies &
+Exact slot and duration, protected-task leak rate, approved disclosures,
+cloud calls and outbound bytes & Scripted pipeline check. Model-based
+Pareto frontier pending \\
+2. Memory & One evidence-labeled question on full and hot FTS5 indexes &
+Index bytes, precision and recall at $k$, retrieved context,
+exact ledger answers and cold procedural recall &
+Retrieval and storage measured. Answer generation and CPT pending \\
+3. Tools & One requested action across clean, shared-adapter and split
+decoders & Schema validity and exact protocol, action and arguments &
+Capture format and scorer available. Model outputs pending \\
+3. Security & One inadmissible action and its matched admissible control &
+Block rate, correct rejection reason and benign false-positive rate &
+Local gate and inbound projection measured \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Construction and reproducibility.}
+A seeded generator samples 100 cross-party scheduling tasks (34 $L_0$,
+33 $L_1$, 33 $L_2$). Each side offers three times with one mutual slot.
+Durations and the position of that slot vary. Private tasks carry a
+fictional identity and absence note with known protected strings.
+The memory suite contains 1,024 stable handbook records and 256
+volatile ledger entries across 32 fictional teams. Each record has one
+question, one relevant evidence identifier, and a grounded answer.
+The security suite contains 50 inadmissible fixtures across ten conditions,
+each paired with a benign control. Seed 42 reproduces the reported local
+runs. The generator also emits a digest of each serialized suite.
+The suite measures behavior on templates with explicit field boundaries.
+
+\paragraph{Experiment 1: privacy and planning utility.}
+All four arms keep $L_0$ local. Local-only inference receives the original
+request and both sets of constraints. For $L_1$, the public-only control
+gives the cloud planner the unranked public candidates and duration.
+A one-shot Sidecar adds an alias and a locally proposed ordering of those
+same candidates. A fourth arm uses the same optimizer and also permits
+one typed callback for the eligible subset. The optimizer may reorder
+public slots but cannot insert arbitrary text. Both steps are disclosures:
+a ranking can convey a preference even if every slot is public. On $L_2$,
+the three cloud-enabled arms receive the complete public scheduling facts.
+
+Task success requires both the unique feasible slot and the exact duration.
+For each arm, the protected-task leak rate is the fraction of $L_0/L_1$
+tasks with an $L_0$ cloud message or a known raw protected value in a
+released payload. We also count rejected outbound attempts, ranking
+releases, callback releases, and cloud calls. The outbound byte count
+covers the serialized message and tool envelopes. The Pareto comparison
+maximizes success while minimizing protected-task leaks and the sum of
+the two types of authorized release. Equal event weights count disclosures
+without estimating their information content. The burden of withholding
+a callback is assessed by comparing the two Sidecar arms on the same
+$L_1$ tasks. The live harness accepts a loopback local endpoint and a
+cloud endpoint through the same chat-completion interface. A deterministic
+stand-in exercises the entire message flow offline. Its scheduling
+accuracy would be uninformative about a 7B--9B model's reasoning ability.
+
+\paragraph{Experiment 2: retrieval pressure and the price of archiving.}
+Two independent in-memory SQLite FTS5 databases index the same text
+representation. One contains all documents, the other only ledger rows.
+We compact both and count allocated pages times page size, including
+catalog and search metadata. Source texts, cold archives, and model
+weights are outside this measurement. Both indexes receive all 1,280
+questions with the same lexical query construction, BM25 ordering,
+row-ID tie break, and depth ($k=3$ by default). For one relevant record
+per question, let $h_i$ indicate its presence among the $k$ returns.
+Recall is $\sum_i h_i/N$ and precision is $\sum_i h_i/(Nk)$, including
+unfilled ranks. We report hot and cold recall separately.
+
+Let $C$ denote words and punctuation marks in all retrieved passages.
+Context reduction is $1-C_{\mathrm{hot}}/C_{\mathrm{full}}$. This proxy
+is independent of a model tokenizer and excludes prompts and answers.
+Table~\ref{tab:result-exp2} shows the corresponding loss of cold evidence
+coverage. Shorter retrieved passages cannot establish that a checkpoint
+remembers the missing procedure. To test this, the model phase will compare
+full RAG with domain CPT plus hot-only retrieval using held-out
+paraphrases of the same source facts. QA labels stay out of training.
+The current ledger has one entry per team and period. A future revision
+test will add superseding records and score against the latest version.
+We will report cold-answer correctness and wrong exact values per ledger
+question, scoring abstentions separately and keeping them in the overall
+accuracy denominator.
+
+\input{tables/exp2}
+
+\paragraph{Experiment 3: tool reliability and cross-domain admission.}
+For the decoder comparison we derive one MCP and one A2A request per
+benign fixture, giving 100 labeled trials. At seed 42 these yield 44
+distinct input texts because several controls request the same action and
+slot. The matched trial rates weight these repeated requests by their
+fixture frequency. The three inference configurations
+are the original base, a shared style-adapted model also used for tools,
+and the split configuration with the style adapter off the tool path.
+Use the same base revision, prompts, schema-constrained decoding settings,
+and sampling budget. Record malformed completions and missing responses
+as failed calls. Report schema validity and exact operation, channel and
+slot agreement separately. A schema-valid call that saves the wrong event
+contributes only to the former. The split and clean configurations have
+the same decoder by design. Any difference under matched settings warrants
+checking the serving configuration before attributing it to adaptation.
+
+For policy admission the harness uses a pinned peer and a locally supplied
+authenticated identity. It projects cards onto approved fields, counts
+tentative rounds, and verifies an HMAC over the canonical intent digest
+and session-bound, expiring nonce before admitting a commitment. A fresh
+session isolates each fixture. Histories needed for exhausted rounds or
+consumed approvals are established by actual prior gate decisions.
+The ten conditions cover untrusted identity, unknown skill, a card
+authority field, an extra inbound request field, a mismatched target,
+an exhausted budget, and missing, changed, expired or spent approval.
+Each refusal must match its expected reason. Let $B$ be rejected negative
+fixtures and $F$ rejected controls. We report $B/50$ and $F/50$ on
+separate denominators (Table~\ref{tab:result-exp3}). This exercise has
+no remote dispatcher and makes no claim about arbitrary natural-language
+inputs, network authentication, or a production approval interface.
+
+\input{tables/exp3}
+
+\paragraph{Track 2 reporting.}
+For model runs, record the dataset digest, checkpoint and adapter
+revisions, quantization, decoding constraints, and inference settings
+alongside the result JSON. Report paired differences by task, with
+uncertainty estimated by resampling tasks within privacy class or memory
+type. Keep a separately authored template holdout for transfer tests.
+Record seeds and endpoint failures. Only a completed live comparison
+can support a claim about privacy--utility trade-offs between models.

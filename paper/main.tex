@@ -1,0 +1,51 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{\textbf{Sovereign Dual-Brain: Internalizing Private Knowledge into Local Sidecar SLMs for Privacy-Preserving Cloud-Edge Collaboration and Secure A2A Execution}}
+
+\ifdefined\ISANONYMOUS
+  \author{Anonymous Submission}
+\else
+  \author{TALOS Research \\
+  \texttt{https://github.com/Hanhan758/talos-sovereign-dual-brain}}
+\fi
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+As personal and enterprise AI agents accumulate years of private documents, operational conventions, and tacit interaction preferences, prevailing deployment paradigms face a structural trilemma: cloud-first agents compromise data sovereignty at the entry point, purely local small language models (SLMs) hit a frontier reasoning ceiling, and unbounded Retrieval-Augmented Generation (RAG) suffers from index bloat, retrieval noise, and context-window exhaustion.
+We present \textbf{Sovereign Dual-Brain}, a local-first, cross-platform reference architecture that decouples general frontier intelligence from private knowledge sovereignty.
+Instead of treating a local SLM merely as a passive downstream executor, our architecture positions an internalized private SLM as a \emph{Sovereign Sidecar} mediating human--cloud interaction: (i) long-horizon domain conventions and tacit preferences are compressed into model weights via continual pre-training (CPT) and decoupled LoRA adapters, allowing the external database to shrink into a lean, lossless \emph{HotDB} storing only volatile facts and exact records; (ii) during cloud-assisted reasoning, the Sidecar participates in three-way collaboration via standard LLM APIs, performing upstream prompt optimization with redacted domain enrichment and mid-flight on-demand detail provisioning; and (iii) execution is cleanly separated along protocol boundaries---Model Context Protocol (MCP) vertically for deterministic local/intranet tools, and Agent2Agent (A2A v1.0) horizontally for cross-trust-domain negotiation---guarded by a deterministic three-tier Policy Gate with cryptographic intent binding.
+We formalize the architecture, threat model, metabolic memory lifecycle, and an open reproducible evaluation suite (\textsc{SDB-Bench}) spanning privacy--utility Pareto trade-offs, internalization versus full RAG, and decoupled tool-calling reliability.
+On the synthetic corpus, retaining only ledger entries preserves ledger evidence recall at depth three while removing all directly retrievable handbook evidence. In paired policy tests, the local gate refuses all 50 inadmissible fixtures and admits their 50 benign controls. Model-based planning utility, recall from adapted weights, and tool accuracy after adaptation remain open empirical questions.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_architecture}
+\input{sections/04_internalization}
+\input{sections/05_security_model}
+\input{sections/06_experiments}
+\input{sections/07_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

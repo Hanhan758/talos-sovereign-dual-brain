@@ -1,0 +1,41 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+A planning service can help arrange a review with a partner given an
+agenda constraint and a set of candidate windows. The reason a window
+was excluded can stay with the user, the latest signed deadline can stay
+in an exact local record, and the authority to confirm the meeting can
+stay with the owner until a particular proposal is ready. Sovereign
+Dual-Brain expresses those choices as separate disclosure, storage, and
+action decisions. The evaluation in Section~\ref{sec:experiments} makes
+each choice testable, including the cost of withholding detail and the
+cost of removing stable background from the active index.
+
+\subsection*{Limitations}
+The synthetic tasks have known labels and exact answers. This makes
+boundary failures countable, but recurring templates and explicit
+identifiers can make classification and redaction easier than in a real
+organization. A missed implicit disclosure cannot be detected by testing
+for known strings alone. A small index may retrieve exact facts cheaply
+while the model fails to recall the archived procedure needed to use
+them. Measuring that trade-off requires trained checkpoints, held-out
+questions, and an accounting of training, archive, and serving costs.
+Model-dependent end-to-end effectiveness remains open in this draft.
+The policy fixtures cover a finite action vocabulary. A deployment with
+different tools must model their real effects, authenticate its peers,
+and handle crashes between admission and execution.
+
+\subsection*{Ethics \& Privacy Statement}
+\textsc{SDB-Bench} uses generated tasks, identifiers, and records. Its
+labels do not confer permission to release analogous data about a real
+person. Before using private histories, a deployment would need authority
+to process the records of all affected parties, including third parties
+mentioned in messages. Operators should decide which data can be trained
+on, which require exact retention, and how a withdrawal propagates
+through the active index, archive, logs, and backups. Removing an index
+entry does not remove its possible influence on weights. For a withdrawn
+training source, the system needs source-to-checkpoint provenance and a
+way to rebuild or retire the affected checkpoint. Human review of a
+consequential action is meaningful only if the owner can inspect its
+actual recipient and arguments, decline it, and correct the underlying
+records.

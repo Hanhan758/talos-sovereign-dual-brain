@@ -1,0 +1,61 @@
+\section{Introduction}
+\label{sec:introduction}
+
+A request to \emph{set up the usual review with our partner} may require
+three different kinds of knowledge. The user expects risks to appear first
+on the agenda, a convention learned over many meetings. The latest ledger
+contains the exact delivery date. A calendar entry explains why one
+possible meeting time is unavailable. A remote planner can use the agenda
+convention and a list of available times. The reason for the conflict has
+no bearing on the plan. The authority to confirm a time poses a separate
+question even after the planner has found a good one.
+
+This example illustrates a deployment trilemma. Sending the original
+request and its context to a cloud model gives a capable planner access to
+private information at the point of entry. Keeping all computation on a
+small local language model (SLM) limits the reasoning capacity available
+for unfamiliar, multistep tasks. Indexing the entire history preserves a
+source of evidence, but the growth of that history increases index size
+and creates more opportunities for superseded records to compete with
+current ones. Reintroducing the same background on successive turns also
+spends scarce context tokens. These costs depend on the workload and
+retrieval policy.
+
+We propose a \emph{Sovereign Sidecar} that joins the user and the cloud
+planner as a third participant. It receives the request locally, constructs
+the smallest useful cloud-facing question, and can answer a bounded number
+of requests for more detail. In the scheduling example, the Sidecar can
+provide candidate windows and retain both the private reason and the
+identity mapping locally. When the planner returns a proposal, local code
+checks what the owner has authorized. This separation gives the planner
+access to narrowly selected evidence without giving it the owner's tool
+permissions.
+
+\paragraph{Research questions.}
+\textbf{RQ1.} At a given rate of unauthorized disclosure, how much task
+utility can a 7B--9B Sidecar recover through cloud collaboration? Does a
+second, selective exchange improve on one-shot redaction? Our comparison
+keeps $L_0$ local and limits which fields the planner can receive.
+\textbf{RQ2.} When stable conventions enter local weights and exact or
+volatile facts remain in a compact index, how do retrieval quality, index
+bytes, context length, and factual accuracy change relative to full retrieval?
+\textbf{RQ3.} How does isolating tool decoding from style adaptation affect
+valid and correct tool calls, and how often does an independent action gate
+accept legitimate requests and reject unauthorized commitments?
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item We specify a local-first collaboration protocol with three privacy
+  classes and distinct contracts for initial disclosure and subsequent
+  requests for detail (Section~\ref{sec:architecture}).
+  \item We describe a three-stage path from retrieval to domain adaptation,
+  with an exact local record store, a separate tool decoder, and four
+  release criteria for a new checkpoint (Section~\ref{sec:internalization}).
+  \item We define an action boundary for local tools and external partners
+  that ties approval of a consequential action to the payload shown to the
+  owner (Section~\ref{sec:security}).
+  \item We provide \textsc{SDB-Bench}, a seeded synthetic workload with
+  matched comparisons for all three questions. Section~\ref{sec:experiments}
+  distinguishes executable local measurements from model comparisons that
+  require inference and trained checkpoints.
+\end{enumerate}

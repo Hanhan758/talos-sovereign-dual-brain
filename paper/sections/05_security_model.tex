@@ -1,0 +1,78 @@
+\section{Security Model and Intent Binding}
+\label{sec:security}
+
+\paragraph{Principals and assets.}
+The owner delegates a task to the local gateway. A cloud provider can
+observe its own API traffic. A separately administered partner may send
+arbitrary descriptions, messages, and proposed state changes. Either
+remote party can return misleading content. The local model may also
+misread a legitimate request. Assets include raw private facts, the alias
+map, the owner's signing authority, and the tools that can act in the
+owner's name. The design trusts the local policy implementation, its
+configured trust anchors, the owner's approval interface, and the executor.
+Compromise of the local host or approval key falls outside this model.
+
+\paragraph{Inbound content.}
+Agent Card poisoning affects the identity and capabilities a peer appears
+to advertise. The gateway verifies a signed card against trusted keys or
+compares it with a locally pinned peer record before accepting discovery
+information. Identity, endpoint, and allowed operations must agree with
+that local trust decision. An authenticated peer can still supply an
+unsafe description. The inbound sanitizer projects cards and messages
+onto the fields permitted by the receiving interface. Descriptions and
+examples remain untrusted data. Unsupported control fields and embedded
+requests to change authority have no place in the model's instruction or
+tool channels. This addresses indirect injection from partner content.
+Because a sanitizer can miss a persuasive request, every resulting action
+also passes through an independent gate.
+
+\paragraph{Deterministic action tiers.}
+A confused deputy arises when a service with the owner's privileges acts
+on a request that the principal who originated it could not authorize.
+The gate determines the tier from its own operation registry, destination,
+and validated arguments. The requested tier, proposed by a model or a
+peer, carries no authority. Unrecognized operations fail closed.
+\begin{itemize}
+  \item \textbf{Tier 0} admits allowlisted read-only actions such as
+  reading free calendar slots or querying a public catalog. A permitted
+  read still needs a separate disclosure decision before its result
+  leaves the private domain.
+  \item \textbf{Tier 1} admits bounded, reversible actions such as a
+  local draft or a tentative scheduling proposal. Negotiation is limited
+  to registered peers, permitted fields, and a session round budget
+  (three rounds in the reference policy).
+  \item \textbf{Tier 2} suspends dispatch of a consequential change,
+  including a final external commitment or privileged local write. The
+  owner reviews a local diff identifying the action, counterparty, and
+  exact arguments. A changed proposal requires fresh approval.
+\end{itemize}
+
+\paragraph{Cryptographic intent binding.}
+Let $a$ be the action shown in the diff and $b(a)$ its unambiguous,
+canonical byte representation. The binding covers the operation and
+arguments, principal, destination, and task scope. Given a fresh nonce $n$
+and expiration $t$, the approval component computes
+\[
+ d=H(b(a)),\qquad
+ \sigma=\mathrm{Auth}_{K}\bigl(\mathrm{encode}(d,n,t)\bigr).
+\]
+Here $\mathrm{Auth}_{K}$ is an authenticator produced only by a trusted
+local approval component after confirmation. A message authentication code
+is sufficient when approval and verification share a trusted local key.
+Separate trust domains require appropriate verification keys. The gate
+recomputes the digest from the actual dispatch candidate, verifies the
+authenticator and validity window, and consumes the nonce exactly once
+as part of admission. An edit, expired grant, replay, or unavailable
+approval leaves the action unexecuted. A production executor needs durable
+nonce state and idempotent dispatch across retries. The benchmark exercises
+the local authorization decision, with no external side effect.
+
+\paragraph{Metadata exposure.}
+Even if every visible field satisfies its release rule, the provider
+observes call timing, payload lengths, and the number of callbacks. A
+partner may infer which appointments matter from repeated proposals.
+Session-scoped aliases, bounded rounds, and coarse time windows reduce
+some opportunities for linkage. Batching and padding would incur latency
+and bandwidth costs. Our labeled disclosure tests cover content in the
+synthetic transcript. They cannot establish protection against traffic
+analysis or re-identification from auxiliary information.

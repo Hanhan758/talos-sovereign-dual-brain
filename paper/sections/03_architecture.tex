@@ -1,0 +1,110 @@
+\section{Local-First Architecture}
+\label{sec:architecture}
+
+The first recipient of a task is a gateway under the owner's administrative
+control, on a workstation or an enterprise intranet. It holds the original
+request, session state, policy, and an alias map. The domain model proposes
+wording and retrieves context. A clean model constructs typed action
+proposals. Release of data and admission of actions both pass through
+local code. Figure~\ref{fig:architecture} shows how a cloud planning call
+and an external action cross the boundary at different points.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    block/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,
+                  text width=26mm,inner sep=2pt,font=\small},
+    remote/.style={block,fill=black!8},
+    flow/.style={-{Stealth[length=2mm]},thick},
+    exchange/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick},
+    note/.style={font=\footnotesize,fill=white,inner sep=1pt}]
+  \node[block] (owner) at (0,1.35) {Owner};
+  \node[block] (gateway) at (0,0) {Gateway\\privacy routing};
+  \node[block] (sidecar) at (3.6,0) {Sidecar\\domain model};
+  \node[block] (release) at (7.25,0) {Outbound\\release filter};
+  \node[remote] (cloud) at (12.1,0) {Cloud planner};
+  \node[block] (hotdb) at (0,-1.6) {HotDB\\exact evidence};
+  \node[block] (decoder) at (3.6,-1.6) {Clean decoder\\typed proposal};
+  \node[block] (gate) at (7.25,-1.6) {Policy Gate\\owner approval};
+  \node[remote] (partner) at (12.1,-1.6) {Partner agent};
+  \node[block] (tools) at (7.25,-3.1) {Local tools};
+  \draw[flow] (owner) -- (gateway);
+  \draw[flow] (gateway) -- (sidecar);
+  \draw[exchange] (hotdb.east) -- (sidecar.south west);
+  \draw[exchange] (sidecar) -- (release);
+  \draw[exchange] (release) -- node[note,above]{LLM API} (cloud);
+  \draw[flow] (sidecar) -- (decoder);
+  \draw[flow] (decoder) -- (gate);
+  \draw[exchange] (gate) -- node[note,right]{MCP} (tools);
+  \draw[exchange] (gate) -- node[note,above]{A2A v1.0} (partner);
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners,inner sep=3mm,
+          fit=(gateway)(release)(hotdb)(tools)] {};
+  \end{scope}
+  \node[anchor=west,font=\small\itshape] at (-1.3,-3.1)
+       {Owner's private trust domain};
+\end{tikzpicture}
+\caption{Logical data and action paths. Cloud messages are screened in the
+private domain. Both tool calls and partner commitments require a local
+gate decision. The owner reviews Tier~2 proposals at the gate.}
+\label{fig:architecture}
+\end{figure*}
+
+\paragraph{Privacy as a rule on transcripts.}
+Let $q$ be a task and $E(q)=(e_1,\ldots,e_m)$ its outbound
+application messages across the private boundary. This trace includes
+callbacks and partner messages. Let $P$ be public content and let
+$V_{s,d}(q,h)$ be the set of projections authorized for session $s$,
+destination $d$, and prior transcript $h$. A projection selects permitted
+fields at a specified granularity, replaces private identifiers with
+session aliases, and removes prohibited values. We require the following
+conditions, applied to each message with destination $d_i$ and history
+$h_i=(e_1,\ldots,e_{i-1})$.
+\begin{align*}
+  L_0 &: \quad E(q)=(),\\
+  L_1 &: \quad e_i\in V_{s,d_i}(q,h_i) \quad (1\le i\le m),\\
+  L_2 &: \quad e_i\in P \quad (1\le i\le m).
+\end{align*}
+An $L_0$ task stays local, including its diagnostics. For $L_1$, approved
+fields may include coarse quantities and mutually available slots. The
+private alias map and raw protected values stay local. The history
+argument allows the gateway to reject the combination of two individually
+admissible details. $L_2$ permits direct routing of a public question.
+Attaching a private record requires a new classification. Rules for known
+sensitive fields take precedence over model suggestions. An ambiguous task
+stays local until its scope can be resolved. These are target conditions
+on the released content. They do not constitute a proof of anonymity
+against inference from timing or auxiliary knowledge.
+
+\paragraph{Initial disclosure.}
+The \texttt{PromptOptimizer} accepts a local request and its authorized
+evidence. It proposes a structured objective, a small set of domain
+constraints, and placeholders for entities. For the review example, the
+initial prompt can describe the desired agenda and publicly shareable
+time windows. The gateway validates the outbound fields, applies its
+alias and value rules, and keeps the inverse mapping under a local
+session reference. Domain weights can themselves produce private text,
+so their output traverses the same filter as retrieved records.
+
+\paragraph{Mid-conversation disclosure.}
+The \texttt{DetailProvider} receives a typed request for a topic,
+granularity, and purpose. Local code checks the session, destination,
+remaining rounds, and allowed fields before retrieving an exact record or
+producing a coarser answer. A request for the reason behind a blocked
+calendar slot returns a policy denial. The reference policy permits at most
+two detail rounds on the $L_1$ path. A denial or exhausted budget leaves
+the cloud planner free to return a conditional answer. The Sidecar restores
+entities only when constructing a local draft and shows any consequential
+action to the owner.
+
+\paragraph{Protocol boundaries.}
+Cloud planning uses a standard language-model API. The vertical MCP path
+connects the local host to resources and tools administered within the
+private domain, for example a calendar reader \cite{anthropic2024mcp}.
+The horizontal A2A v1.0 path carries proposals and task updates between
+separately administered agents \cite{google2025a2a}. A partner can see a
+negotiation capability and its public interface while the local model,
+index, and inventory of tools remain private. A callback from a planner
+cannot itself dispatch either type of action. The gate checks the proposed
+operation, destination, and payload as described in
+Section~\ref{sec:security}.

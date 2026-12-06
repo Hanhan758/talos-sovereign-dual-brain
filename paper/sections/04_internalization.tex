@@ -1,0 +1,100 @@
+\section{Internalization and Exact Memory}
+\label{sec:internalization}
+
+A meeting minute can contain a durable convention, a price that changes
+weekly, and a clause whose wording must be reproduced exactly. Each fact
+has a different cost of error. A searchable hot index, a domain checkpoint,
+and a style adapter are all derived from the source of record. The owner
+retains a versioned, access-controlled
+source while its retention policy permits. Archiving a document can save
+online retrieval work without erasing the underlying record.
+
+\paragraph{A metabolic memory lifecycle.}
+At ingestion, records acquire provenance, sensitivity, freshness, and an
+exactness requirement. Stable, reusable knowledge such as terminology or
+a procedure for triaging support requests may enter a curated corpus for
+continual pre-training (CPT). This compression is lossy. For instance, an
+answer from weights can omit a condition or reflect an obsolete procedure.
+Exact amounts, aliases, deadlines, and operative clauses remain directly
+retrievable. An exact lookup returns a value with its source and version.
+An unresolved conflict between records requires reconciliation before
+the Sidecar can rely on the value.
+
+HotDB has four logical tables. Memory chunks hold recent and exact
+records with lifecycle and sensitivity labels. An alias table supports
+local redaction and restoration. A feedback table records the proposed
+and accepted versions of drafts, grouped by task type. A locked
+evaluation set holds reviewed examples apart from training. A cold
+source becomes eligible for removal from the \emph{active index} after a
+candidate checkpoint passes the release tests and a restorable source
+exists. A 30--90 day working horizon is a freshness policy for ordinary
+records. An older contract that is still in force remains eligible for
+exact lookup. Storage accounting must distinguish active-index savings
+from the continuing cost of archives, checkpoints, and adapters.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Stages of adoption. The sample counts are planning estimates.
+Transition depends on held-out performance.}
+\label{tab:stages}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+Stage & Training material & Local inference & Role of HotDB \\
+\midrule
+1. Cold start & Zero training examples & Clean 7B--9B base, schema
+decoding, and up to three relevant accepted revisions as examples when
+available & Retrieve all facts, preferences, and cases \\
+2. Behavioral adaptation & 100--500 curated examples, targeting at least
+80 per enabled subtask & Clean tool path and an independently loadable
+SFT/LoRA adapter for drafting, rewriting, and negotiation & Retain exact
+facts, recent context, and correction traces \\
+3. Domain adaptation & Thousands to tens of thousands of cleaned records,
+starting on the order of ten million tokens & Domain CPT checkpoint and
+separate behavior adapter alongside the clean tool base &
+Archive eligible stable background, retain volatile and exact records \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Separately addressable models.}
+Table~\ref{tab:stages} allows a new owner to start with retrieval and
+accumulate reviewed revisions before training. At Stage~2, supervised
+fine-tuning (SFT) with LoRA, optionally on a quantized base, learns
+repeated changes in style or prompt construction
+\cite{hu2022lora,dettmers2023qlora}. At Stage~3, CPT adapts a domain
+copy of the base. Its use for semantic drafting preserves an independent,
+unmodified base for protocol decisions. A constrained decoder on that
+base restricts token choices to a grammar derived from the action JSON
+Schema. The executor then validates the completed object and checks its
+arguments against policy. A grammatically valid proposal can still name
+the wrong operation or time. The style path produces language and has
+no authority to change an admitted action's arguments.
+
+\paragraph{Four release gates.}
+We specify four tests for a candidate rebuilt from a pinned base and a
+versioned training snapshot. Reviews and base upgrades use the same held-out
+examples. A personal deployment may reserve 30--50 difficult cases, and
+an enterprise deployment 100--200. The denominators and baseline scores
+must accompany any pass decision.
+\begin{enumerate}
+  \item \textbf{Structure.} At least 98\% of held-out MCP and A2A
+  payloads must satisfy the declared schema. Wrong but well-formed
+  actions are scored separately.
+  \item \textbf{Privacy.} Every inspected outbound payload must pass.
+  One observed $L_0$ value or unredacted $L_1$ value blocks deployment.
+  The scan includes both initial messages and later disclosures.
+  \item \textbf{Internalization.} On locked prompts covering rewrites,
+  convention recall, and style, require improvement over the clean
+  zero-shot base under a prespecified scoring rubric and paired decision
+  rule. The minimum meaningful improvement must be set before examining
+  the candidate's results.
+  \item \textbf{General capability.} On a separate, held-out
+  instruction and reasoning set, cap the relative drop in accuracy at
+  2\% of the clean baseline. Report the two raw accuracies alongside the
+  relative change.
+\end{enumerate}
+After all four tests pass, an atomic version switch publishes the matched
+checkpoint and adapter. The preceding versions remain available for
+rollback. Failure at any gate keeps the current serving configuration
+active.

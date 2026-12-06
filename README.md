@@ -53,6 +53,8 @@ flowchart TB
 | 文件 | 说明 |
 | --- | --- |
 | [docs/RFC-001-sovereign-dual-brain.md](docs/RFC-001-sovereign-dual-brain.md) | **完整架构白皮书 / RFC-001（v2.1）**：设计原则、三方对话时序与 JSON 契约、知识内化与热库代谢、安全模型与路线图 |
+| [paper/sovereign-dual-brain-arxiv.pdf](paper/sovereign-dual-brain-arxiv.pdf) | **学术论文预印本 PDF（Track 1）** · LaTeX 源码与中文导读见 [paper/README_ZH.md](paper/README_ZH.md) |
+| [benchmarks/](benchmarks/) | **SDB-Bench 开源评测套件**：零依赖合成数据生成器、3 组对照实验框架（Exp 1–3）与 13 项单元测试 |
 | [configs/agent-card.example.json](configs/agent-card.example.json) | 符合 **A2A v1.0** 规范的对外主权代理 Agent Card 契约示例 |
 | [configs/routing-policy.example.yaml](configs/routing-policy.example.yaml) | 隐私三分级（L0/L1/L2）与动作护栏（Tier 0/1/2）策略声明示例 |
 

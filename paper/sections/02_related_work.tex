@@ -1,0 +1,68 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Local and cloud collaboration.}
+Minions studies how an on-device model and a cloud model can share work on
+tasks involving locally held material \cite{narayan2025minions}. It is a
+natural reference point for the choice between one exchange and several
+rounds of consultation. A message that is cheap to transmit can still
+reveal a person's identity. We therefore treat each outbound message,
+including a reply to a follow-up question, as a separate disclosure decision.
+The argument for using small models in agentic systems
+\cite{belcak2025slm} motivates testing narrow, repeatable operations on an
+SLM while reserving some planning tasks for a larger model. The assignment
+of work and the grant of authority are independent decisions.
+
+\paragraph{Personalization and memory.}
+LaMP supplies tasks for assessing predictions conditioned on user histories
+\cite{salemi2024lamp}. Its retrieval perspective motivates a baseline that
+places evidence from a user's history into the current context. OPPU studies
+personalized parameter-efficient fine-tuning \cite{tan2024oppu}, offering a
+different place to store regularities across a user's examples. A preference
+for concise agendas is a plausible target for such adaptation. A signed
+contract's current ceiling needs an attributable version and exact value.
+MemGPT manages information across memory tiers under a finite model context
+\cite{packer2023memgpt}. Our storage comparison asks which records must
+remain directly retrievable when some background is available through
+adaptation. Table~\ref{tab:related} separates these questions by the unit
+of analysis and the intervention each motivates.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Representative approaches and the comparisons they motivate here.
+The last column identifies our use of each approach.}
+\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+Work & Unit of analysis & Source of task context & Comparison in this study \\
+\midrule
+Minions \cite{narayan2025minions} & Joint device--cloud inference &
+Outputs exchanged between local and remote models & One exchange versus
+bounded requests for detail \\
+LaMP \cite{salemi2024lamp} & Personalized predictions & User profiles
+and retrieved history & Supplying evidence in the prompt \\
+OPPU \cite{tan2024oppu} & Per-user model adaptation & Histories used
+to fit personal parameters & Encoding behavioral preferences in an adapter \\
+MemGPT \cite{packer2023memgpt} & Memory management over long interactions &
+Working context and external memory & Retaining exact records under a
+bounded context \\
+Sovereign Dual-Brain & A task from local intake through authorized action &
+Local semantic weights, an exact store, and approved projections &
+Disclosure, retrieval, and execution scored separately \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Adaptation and interfaces.}
+LoRA restricts weight updates to a low-rank parameterization
+\cite{hu2022lora}. QLoRA supports efficient adapter training on a quantized
+base \cite{dettmers2023qlora}. Both are relevant to the cost of fitting a
+private style adapter. Tool accuracy after adaptation remains an empirical
+question. We preserve a separately addressable clean checkpoint to make
+that comparison possible. The Model Context Protocol (MCP) supplies the
+interface to resources and tools \cite{anthropic2024mcp}, while Agent2Agent
+(A2A) specifies an interface between agents \cite{google2025a2a}. We use
+the former for services under local administration and the latter across
+administrative boundaries. The local policy determines what a discovered
+service or partner may do on behalf of the owner.
